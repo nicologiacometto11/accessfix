@@ -4,7 +4,7 @@ export default function Header() {
   return (
     <header>
       <a href="/">
-        <img src="/logo.svg" width="160" height="40" />
+        <img src="/logo.svg" width="160" height="40" alt="Bean & Leaf" />
       </a>
       <div className="search">
         <input type="search" />
