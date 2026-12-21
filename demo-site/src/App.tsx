@@ -11,6 +11,7 @@ export default function App() {
         <section className="hero">
           <img src="/hero.svg" width="640" height="240" />
           <h1>Coffee roasted this week</h1>
+          <img src="/logo.svg" />
         </section>
         <Products />
         <Newsletter />
