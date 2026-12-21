@@ -10,10 +10,10 @@ export default function Products() {
     <section className="products">
       {products.map((product) => (
         <article key={product.id}>
-          <img src={product.image} width="200" height="200" />
+          <img src={product.image} width="200" height="200" alt={product.name} />
           <h2>{product.name}</h2>
           <p>{product.price}</p>
-          <button type="button">
+          <button type="button" aria-label={`Add ${product.name} to cart`}>
             <PlusIcon />
           </button>
         </article>

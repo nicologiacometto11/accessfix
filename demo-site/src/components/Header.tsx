@@ -4,19 +4,19 @@ export default function Header() {
   return (
     <header>
       <a href="/">
-        <img src="/logo.svg" width="160" height="40" />
+        <img src="/logo.svg" width="160" height="40" alt="Bean & Leaf" />
       </a>
       <div className="search">
-        <input type="search" />
-        <button type="button">
+        <input type="search" aria-label="Search" />
+        <button type="button" aria-label="Search">
           <SearchIcon />
         </button>
       </div>
       <nav>
-        <a href="/account">
+        <a href="/account" aria-label="Account">
           <UserIcon />
         </a>
-        <a href="/cart">
+        <a href="/cart" aria-label="Cart">
           <CartIcon />
         </a>
       </nav>

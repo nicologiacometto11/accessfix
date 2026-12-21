@@ -9,7 +9,7 @@ export default function App() {
       <Header />
       <main>
         <section className="hero">
-          <img src="/hero.svg" width="640" height="240" />
+          <img src="/hero.svg" width="640" height="240" alt="White coffee cup with steam on a brown background" />
           <h1>Coffee roasted this week</h1>
         </section>
         <Products />
