@@ -26,7 +26,7 @@ function Home() {
           <p className="hero-note">Free shipping over €35 · Roasted to order · Compostable bags</p>
         </div>
         <div className="hero-media">
-          <img src="/images/hero.jpg" width="1600" height="1067" />
+          <img src="/images/hero.jpg" width="1600" height="1067" alt="Three hands holding two cappuccinos with latte art and a dark iced coffee together over a wooden table." />
           <span className="photo-caption">Three cups, one table.</span>
         </div>
       </section>

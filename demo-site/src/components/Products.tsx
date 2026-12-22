@@ -39,7 +39,7 @@ export default function Products() {
         {products.map((product) => (
           <article className={`product-card${product.dark ? " product-card-dark" : ""}`} key={product.id}>
             <div className="product-media">
-              <img src={product.image} width="900" height="900" />
+              <img src={product.image} width="900" height="900" alt={`${product.name} coffee beans`} />
               <span className="product-badge">{product.roast}</span>
             </div>
             <div className="product-body">
@@ -50,7 +50,7 @@ export default function Products() {
                 <p className="product-price">
                   {product.price} <span>/ {product.weight}</span>
                 </p>
-                <button type="button" className="plus-button">
+                <button type="button" className="plus-button" aria-label={`Add ${product.name} to cart`}>
                   <PlusIcon />
                 </button>
               </div>

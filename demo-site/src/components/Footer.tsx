@@ -41,10 +41,10 @@ export default function Footer() {
         <div className="footer-col">
           <h2>Follow</h2>
           <div className="footer-social">
-            <a href="https://example.com/photos">
+            <a href="https://example.com/photos" aria-label="Photos">
               <CameraIcon />
             </a>
-            <a href="https://example.com/chat">
+            <a href="https://example.com/chat" aria-label="Chat">
               <ChatIcon />
             </a>
           </div>

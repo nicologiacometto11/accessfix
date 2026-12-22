@@ -10,8 +10,8 @@ export default function Newsletter() {
         <form className="newsletter" onSubmit={(event) => event.preventDefault()}>
           <p className="hint">One email a month. Unsubscribe whenever you like.</p>
           <div className="newsletter-fields">
-            <input type="email" name="email" />
-            <select name="frequency">
+            <input type="email" name="email" aria-label="Email address" autoComplete="email" />
+            <select name="frequency" aria-label="Email frequency">
               <option>Monthly</option>
               <option>Weekly</option>
             </select>

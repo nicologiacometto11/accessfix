@@ -5,7 +5,7 @@ export default function Header() {
     <header className="site-header">
       <div className="header-inner">
         <a className="logo" href="/">
-          <img src="/logo.svg" width="220" height="44" />
+          <img src="/logo.svg" width="220" height="44" alt="Bean & Leaf" />
         </a>
         <nav className="primary-nav" aria-label="Main">
           <a href="/#roasts">Coffee</a>
@@ -14,15 +14,15 @@ export default function Header() {
         </nav>
         <div className="header-actions">
           <div className="search">
-            <input type="search" />
-            <button type="button">
+            <input type="search" aria-label="Search" />
+            <button type="button" aria-label="Search">
               <SearchIcon />
             </button>
           </div>
-          <a className="icon-link" href="/account">
+          <a className="icon-link" href="/account" aria-label="Account">
             <UserIcon />
           </a>
-          <a className="icon-link" href="/cart">
+          <a className="icon-link" href="/cart" aria-label="Cart">
             <CartIcon />
           </a>
           <a className="header-cta" href="/#roasts">
