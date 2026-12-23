@@ -2,6 +2,10 @@
 const $ = (id) => document.getElementById(id);
 const findForm = $("find-form");
 const fixForm = $("fix-form");
+const accountDialog = $("account-dialog");
+const accountForm = $("account-form");
+const themeToggle = $("theme-toggle");
+const apiKeyInput = $("api-key");
 const STEPS = ["scan", "locate", "fix", "verify", "report"];
 const RULE_NAMES = {
   "image-alt": "Image without a description",
@@ -12,9 +16,11 @@ const RULE_NAMES = {
   "html-has-lang": "Page language missing",
   "document-title": "Page title missing",
 };
+const THEME_KEY = "accessfix-theme";
 
 let target; // the site that was searched: fixing always uses the same one
 let stopped = false;
+let hasKey = false;
 
 const count = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const post = (path, body = {}) =>
@@ -25,8 +31,10 @@ function say(element, text, isError = false) {
   element.classList.toggle("error", isError);
 }
 
+/** Enables or disables the forms while an action is running. */
 function setBusy(busy) {
   for (const control of document.querySelectorAll("form input, form button")) control.disabled = busy;
+  if (!busy) showCost();
 }
 
 function showFound({ pages, violations, contrast, edits, unlocated }) {
@@ -42,7 +50,7 @@ function showFound({ pages, violations, contrast, edits, unlocated }) {
       const name = document.createElement("span");
       name.textContent = RULE_NAMES[rule] + (places > 1 ? ` (${places} places)` : "");
       const where = document.createElement("code");
-      where.textContent = `${file}:${line}`;
+      where.textContent = `${file.replaceAll("\\", "/")}:${line}`;
       item.append(name, where);
       return item;
     }),
@@ -58,9 +66,75 @@ function showFound({ pages, violations, contrast, edits, unlocated }) {
 
 function showCost() {
   const edits = Number(fixForm.max.value) || 0;
-  $("fix").textContent = "Fix with AI";
-  $("cost").textContent = `Uses your credits: ${count(edits, "AI call")}, plus one for each fix that needs a second try`;
+  $("fix").disabled = !hasKey;
+  $("cost").textContent = hasKey
+    ? `Uses your credits: ${count(edits, "AI call")}, plus one for each fix that needs a second try`
+    : "Add your Anthropic API key in Account & settings to fix.";
 }
+
+function showKey(saved) {
+  hasKey = saved;
+  $("key-state").textContent = saved ? "Key saved on this computer." : "No API key saved yet.";
+  $("key-state").classList.toggle("is-saved", saved);
+  $("clear-key").hidden = !saved;
+}
+
+/** Saves the key in .env, or removes it when it is empty. */
+async function saveKey(apiKey) {
+  setBusy(true);
+  try {
+    const response = await post("/api/key", { apiKey });
+    const body = await response.json();
+    if (!response.ok) throw new Error(body.error);
+    showKey(body.hasKey);
+    apiKeyInput.value = "";
+    say($("account-message"), body.hasKey ? "Saved. You can now fix problems." : "Key removed.");
+  } catch (error) {
+    say($("account-message"), error.message, true);
+  } finally {
+    setBusy(false);
+  }
+}
+
+accountForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const apiKey = apiKeyInput.value.trim();
+  if (apiKey) return saveKey(apiKey);
+  say($("account-message"), "Write your Anthropic API key first.", true);
+  apiKeyInput.focus();
+});
+
+$("clear-key").addEventListener("click", () => saveKey(""));
+
+function currentTheme() {
+  return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+}
+
+function updateReportTheme() {
+  const theme = currentTheme();
+  const link = $("open-report");
+  if (link) link.href = `/report?theme=${theme}`;
+  const result = $("result");
+  const report = $("report");
+  if (report && result && !result.hidden) report.src = `/report?theme=${theme}&${Date.now()}`;
+}
+
+function applyTheme(theme, persist = false) {
+  const dark = theme === "dark";
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  document.documentElement.style.colorScheme = dark ? "dark" : "light";
+  if (themeToggle) themeToggle.setAttribute("aria-checked", String(dark));
+  if (persist) {
+    try {
+      localStorage.setItem(THEME_KEY, dark ? "dark" : "light");
+    } catch {
+      // Storage can be disabled; the theme still applies for this page.
+    }
+  }
+  updateReportTheme();
+}
+
+themeToggle?.addEventListener("click", () => applyTheme(currentTheme() === "dark" ? "light" : "dark", true));
 
 // The agent's log lines tell which step it is on.
 function stepOf(line) {
@@ -152,8 +226,8 @@ fixForm.addEventListener("submit", async (event) => {
     showStep("report", true);
     $("progress-title").textContent = "Done";
     say($("now"), `${cost}. ${keep ? "The fixes are in your files." : "Your files are back to how they were."}`);
-    $("report").src = `/report?${Date.now()}`;
     $("result").hidden = false;
+    updateReportTheme();
   } catch (error) {
     $("progress-title").textContent = stopped ? "Stopped" : "Something went wrong";
     const files = keep ? "Check your files: some fixes may already be in them." : "Your files are back to how they were.";
@@ -173,6 +247,21 @@ $("stop").addEventListener("click", () => {
   post("/api/stop");
 });
 
+$("account-button").addEventListener("click", () => {
+  if (!accountDialog.open) accountDialog.showModal();
+});
+
+$("close-account").addEventListener("click", () => accountDialog.close());
+
+accountDialog.addEventListener("click", (event) => {
+  if (event.target === accountDialog) accountDialog.close();
+});
+
+applyTheme(currentTheme());
+
 fetch("/api/status")
   .then((response) => response.json())
-  .then(({ hasKey }) => ($("no-key").hidden = hasKey));
+  .then((status) => {
+    showKey(status.hasKey);
+    showCost();
+  });

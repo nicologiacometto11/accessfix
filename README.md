@@ -78,6 +78,7 @@ reader gets from every element before and after.
 ### Web interface
 `npm run ui` starts a web page for the agent on http://localhost:4400. Searching for problems is free; before fixing them it
 shows the edits and how many AI calls they need. It then follows each step and shows the report.
+The account icon opens the settings: save or remove the Anthropic API key (stored in `.env`) and switch to dark mode.
 It runs only on your computer, because it works on your source files. Pull requests are opened from the command line.
 
 ### Checking pull requests
@@ -118,4 +119,5 @@ The demo shop keeps one color contrast problem, which is reported and not change
 
 ## License
 [MIT](LICENSE). Third-party files keep their own licenses: axe-core in `extension/vendor/` (MPL-2.0), and the
-demo site photos and font (see [demo-site/CREDITS.md](demo-site/CREDITS.md)).
+demo site photos and font (see [demo-site/CREDITS.md](demo-site/CREDITS.md)), and the Inter and EB Garamond fonts in
+`agent/src/ui/` (SIL Open Font License).

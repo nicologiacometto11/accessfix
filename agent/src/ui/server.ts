@@ -11,6 +11,7 @@ import { findIssues } from "../dry-run.js";
 import { planEdits } from "../plan.js";
 import { findPages } from "../scanner/crawl.js";
 import type { Violation } from "../types.js";
+import { saveApiKey } from "./account.js";
 import { cliArgs, isLocalRequest, readTarget, type Target } from "./request.js";
 
 const PORT = Number(process.env.ACCESSFIX_UI_PORT ?? 4400);
@@ -24,8 +25,16 @@ const outDir = resolve(cwd, "out");
 const FILES: Record<string, { path: string; type: string }> = {
   "/": { path: here("./index.html"), type: "text/html" },
   "/app.js": { path: here("./app.js"), type: "text/javascript" },
+  "/theme.js": { path: here("./theme.js"), type: "text/javascript" },
   "/style.css": { path: here("./style.css"), type: "text/css" },
-  "/report": { path: join(outDir, "report.html"), type: "text/html" },
+  "/inter.woff2": { path: here("./inter.woff2"), type: "font/woff2" },
+  "/eb-garamond.woff2": { path: here("./eb-garamond.woff2"), type: "font/woff2" },
+  "/eb-garamond-italic.woff2": { path: here("./eb-garamond-italic.woff2"), type: "font/woff2" },
+  "/logo-mark.png": { path: here("./logo-mark.png"), type: "image/png" },
+  "/logo-wordmark.png": { path: here("./logo-wordmark.png"), type: "image/png" },
+  "/favicon.png": { path: here("./favicon.png"), type: "image/png" },
+  "/startup-light.gif": { path: here("./startup-light.gif"), type: "image/gif" },
+  "/startup-dark.gif": { path: here("./startup-dark.gif"), type: "image/gif" },
 };
 
 // Two runs at once would edit the same files.
@@ -35,10 +44,14 @@ let agent: ChildProcess | undefined;
 const json = (response: ServerResponse, status: number, body: unknown) =>
   response.writeHead(status, { "content-type": "application/json" }).end(JSON.stringify(body));
 
-async function readBody(request: IncomingMessage): Promise<Target> {
+async function readText(request: IncomingMessage): Promise<string> {
   let text = "";
   for await (const chunk of request) text += chunk;
-  const target = readTarget(JSON.parse(text), cwd);
+  return text;
+}
+
+async function readBody(request: IncomingMessage): Promise<Target> {
+  const target = readTarget(JSON.parse(await readText(request)), cwd);
   if (!statSync(target.repo, { throwIfNoEntry: false })?.isDirectory()) throw new Error(`Folder not found: ${target.repo}`);
   await fetch(target.url).catch(() => {
     throw new Error(`Nothing answers at ${target.url}. Start the site first, then try again.`);
@@ -98,18 +111,40 @@ const server = createServer(async (request, response) => {
 
   if (request.method === "GET") {
     if (path === "/api/status") return json(response, 200, { busy, hasKey: Boolean(process.env.ANTHROPIC_API_KEY) });
+    if (path === "/report") {
+      const content = await readFile(join(outDir, "report.html"), "utf8").catch(() => undefined);
+      if (!content) return json(response, 404, { error: "Not found" });
+      const theme = new URL(request.url ?? "/", "http://localhost").searchParams.get("theme") === "dark" ? "dark" : "light";
+      const themed = content.replace(/<html(\s[^>]*)?>/i, (_match, attrs = "") => `<html${attrs} data-theme="${theme}">`);
+      return response
+        .writeHead(200, {
+          "content-type": "text/html; charset=utf-8",
+          "cache-control": "no-store",
+          "content-security-policy": "default-src 'self'; img-src 'self' data:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'none'",
+        })
+        .end(themed);
+    }
     const file = FILES[path];
     const content = file && (await readFile(file.path).catch(() => undefined));
     if (!content) return json(response, 404, { error: "Not found" });
     return response
       .writeHead(200, {
-        "content-type": `${file.type}; charset=utf-8`,
+        "content-type": file.type.startsWith("text/") ? `${file.type}; charset=utf-8` : file.type,
         "cache-control": "no-store",
-        "content-security-policy": `default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src ${path === "/report" ? "'none'" : "'self'"}`,
+        "content-security-policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'",
       })
       .end(content);
   }
 
+  if (path === "/api/key") {
+    try {
+      const { apiKey } = JSON.parse(await readText(request)) as { apiKey?: unknown };
+      await saveApiKey(envFile, String(apiKey ?? "").trim());
+      return json(response, 200, { hasKey: Boolean(process.env.ANTHROPIC_API_KEY) });
+    } catch (error) {
+      return json(response, 400, { error: (error as Error).message });
+    }
+  }
   if (path === "/api/stop") {
     agent?.kill("SIGINT");
     return json(response, 200, {});
