@@ -11,5 +11,5 @@
 - [ ] Far leggere il business model a tutto il team
 - [x] Giro completo dall'interfaccia (26 dicembre): 37 su 37, da 60 a 96, 14 chiamate, 0,077 $
 - [x] Video pronto (26 dicembre, 1:26, voce sintetica)
-- [ ] Caricare il video su YouTube come "Non in elenco" e mettere il link nel README e su Devpost
+- [x] Video su YouTube "Non in elenco": https://youtu.be/RrBPEnkckQc (link nel README; da mettere su Devpost)
 - [ ] Copiare il testo di `devpost-description.md` su Devpost

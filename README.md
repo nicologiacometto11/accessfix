@@ -2,7 +2,7 @@
 
 > AI agent that finds web accessibility issues, fixes them directly in the code, verifies every fix, and opens a pull request.
 
-**ForgeHacks December 2026**
+**ForgeHacks December 2026** · [Watch the demo video](https://youtu.be/RrBPEnkckQc) (1:27)
 
 ## The problem
 Most of the web is hard or impossible to use for many people. At least
