@@ -114,9 +114,10 @@ The demo shop keeps one color contrast problem, which is reported and not change
 
 ### Experiment: a small local model
 We also fine-tuned Qwen3.5-2B (LoRA, 659 examples, mostly synthetic) to write the fixes without a cloud API.
-In our tests the base model fixed 0 of 38 issues on the demo shop, and the fine-tuned one 38 of 38. The demo shop
-was part of the training data, and we added examples after seeing errors on our second site, so these numbers do
-not measure unseen sites. It is not part of the main version yet.
+In our tests the base model fixed 0 of 38 issues on the demo shop, and the fine-tuned one 38 of 38. The count is
+38 instead of 37 because this version also fixes the color contrast problem. The demo shop was part of the training
+data, and we added examples after seeing errors on our second site, so these numbers do not measure unseen sites.
+It is not part of the main version yet.
 Model and results: [accessfix-localmodel](https://github.com/neverwinter6/accessfix-localmodel).
 
 ## Team
