@@ -9,6 +9,7 @@
 - [x] Rimisurare i numeri con il nuovo sito demo (fatto il 22 dicembre; da rifare se il sito cambia ancora)
 - [ ] Provare a mano l'estensione Chrome con una chiave vera, su una copia di `demo-site`
 - [ ] Far leggere il business model a tutto il team
-- [ ] Fare il giro completo dall'interfaccia (14 correzioni, circa 0,08 $) per avere il report da mostrare
-- [ ] Registrare il video (copione in `demo-script.md`)
+- [x] Giro completo dall'interfaccia (26 dicembre): 37 su 37, da 60 a 96, 14 chiamate, 0,077 $
+- [x] Video pronto (26 dicembre, 1:26, voce sintetica)
+- [ ] Caricare il video su YouTube come "Non in elenco" e mettere il link nel README e su Devpost
 - [ ] Copiare il testo di `devpost-description.md` su Devpost
