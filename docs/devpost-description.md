@@ -7,6 +7,11 @@ Many websites are hard or impossible to use with a screen reader: a button is an
 have detectable WCAG failures. Most tools list these problems and leave the work to developers.
 We wanted to close that gap.
 
+## Who it is for
+Developers, small web teams and agencies who build sites and have no time or accessibility expert to fix
+them one issue at a time. The people who benefit are their visitors who use a screen reader: the World
+Health Organization counts at least 2.2 billion people with a near or distance vision impairment.
+
 ## What it does
 AccessFix is an AI agent that finds accessibility issues on a running website, fixes them in the
 source code, verifies every fix and opens a GitHub pull request for a person to review.
@@ -36,6 +41,15 @@ fine-tuned one 38 of 38. The count is 38 instead of 37 because this version also
 The demo shop was part of the training data, and we added examples after seeing errors on our second site, so these
 numbers do not measure unseen sites. It is not part of the main version yet.
 Model and results: https://github.com/neverwinter6/accessfix-localmodel
+
+## Real-world impact
+Fixes land in the source code, so they stay after the next deploy, and each one reaches every page that
+uses that component: on our demo shop, 14 edits solved 37 issues. A person reviews the pull request before
+anything is merged. Automatic checks cannot find every accessibility problem, so AccessFix is a first
+step and does not replace testing with real users.
+
+## Built during the hackathon
+All the code was written during ForgeHacks, starting on December 20, 2026.
 
 ## Challenges
 Mapping what the browser shows back to the code; telling identical elements apart; not mistaking a
